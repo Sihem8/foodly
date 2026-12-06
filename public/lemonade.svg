@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520">
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#fff7dc"/><stop offset="1" stop-color="#f7d98c"/></linearGradient>
+    <linearGradient id="drink" x2="0" y2="1"><stop stop-color="#ffe77b"/><stop offset="1" stop-color="#f5a623"/></linearGradient>
+  </defs>
+  <rect width="800" height="520" fill="url(#bg)"/>
+  <circle cx="655" cy="115" r="69" fill="#ffd94a" opacity=".65"/>
+  <circle cx="655" cy="115" r="48" fill="#fff4ad"/>
+  <path d="M655 67v96M607 115h96M621 81l68 68m0-68-68 68" stroke="#f6b82f" stroke-width="5"/>
+  <ellipse cx="400" cy="443" rx="190" ry="28" fill="#d7a749" opacity=".25"/>
+  <path d="M310 145h180l-24 268a28 28 0 0 1-28 25h-76a28 28 0 0 1-28-25z" fill="#fff" opacity=".75" stroke="#fff" stroke-width="12"/>
+  <path d="M321 222h158l-17 188a18 18 0 0 1-18 16h-67a18 18 0 0 1-18-16z" fill="url(#drink)"/>
+  <path d="m430 133 63-103" stroke="#65a85d" stroke-width="15" stroke-linecap="round"/>
+  <path d="M368 250c-34 24-40 79-8 104s85 13 94-29c7-34-45-97-86-75Z" fill="#ffdf43" stroke="#fff4a6" stroke-width="9"/>
+  <circle cx="407" cy="293" r="34" fill="#fff5b0"/>
+  <path d="M407 259v68m-33-34h66m-56-24 47 48m0-48-47 48" stroke="#f6b82f" stroke-width="4"/>
+  <text x="400" y="490" text-anchor="middle" fill="#81552a" font-family="Arial,sans-serif" font-size="25" font-weight="700">FRESH LEMONADE</text>
+</svg>

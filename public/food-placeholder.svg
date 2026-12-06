@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520">
+  <rect width="800" height="520" fill="#fff7e9"/>
+  <circle cx="400" cy="245" r="125" fill="#fff"/>
+  <path d="M295 260h210a105 105 0 0 1-210 0Z" fill="#da7240"/>
+  <path d="M298 246a102 102 0 0 1 204 0H298Z" fill="#efad4d"/>
+  <path d="M310 251h180" stroke="#7caa55" stroke-width="16" stroke-linecap="round"/>
+  <text x="400" y="430" text-anchor="middle" fill="#76533e" font-family="Arial,sans-serif" font-size="25" font-weight="700">FOODLY</text>
+</svg>
