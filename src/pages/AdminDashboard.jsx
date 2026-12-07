@@ -84,7 +84,7 @@ function AdminDashboard() {
         await supabase
           .from("orders")
           .select(
-            "id, total, subtotal, delivery_fee, status, created_at, customer_name, customer_phone, governorate, city, address, notes, payment_method"
+            "id, total, subtotal, discount_amount, delivery_fee, status, created_at, customer_name, customer_phone, governorate, city, address, notes, payment_method"
           )
           .eq("restaurant_id", restaurant.id)
           .order("created_at", { ascending: false });
@@ -519,6 +519,12 @@ function AdminDashboard() {
                     {Number(selectedOrder.subtotal).toFixed(3)} DT
                   </strong>
                 </div>
+                {Number(selectedOrder.discount_amount) > 0 && (
+                  <div>
+                    <span>Welcome discount</span>
+                    <strong>−{Number(selectedOrder.discount_amount).toFixed(3)} DT</strong>
+                  </div>
+                )}
                 <div>
                   <span>Delivery</span>
                   <strong>

@@ -1,5 +1,8 @@
--- Adds server-priced serving sizes and per-item preparation notes to orders.
--- Run this migration in the Supabase SQL Editor before deploying the matching UI.
+-- Adds server-priced customizations and the FOODLY20 first-order offer.
+-- Run this migration in Supabase before deploying the matching UI.
+ALTER TABLE public.orders
+  ADD COLUMN IF NOT EXISTS discount_amount numeric(10,3) NOT NULL DEFAULT 0;
+
 CREATE OR REPLACE FUNCTION public.place_foodly_order(
   p_customer_name text,
   p_customer_phone text,
@@ -7,7 +10,8 @@ CREATE OR REPLACE FUNCTION public.place_foodly_order(
   p_city text,
   p_address text,
   p_notes text,
-  p_items jsonb
+  p_items jsonb,
+  p_promo_code text
 )
 RETURNS uuid
 LANGUAGE plpgsql
@@ -19,6 +23,7 @@ DECLARE
   v_delivery_fee numeric(10,3);
   v_order_id uuid;
   v_subtotal numeric(10,3) := 0;
+  v_discount_amount numeric(10,3) := 0;
   v_product_id uuid;
   v_quantity integer;
   v_product_name text;
@@ -156,6 +161,21 @@ BEGIN
     END IF;
   END LOOP;
 
+  IF upper(trim(coalesce(p_promo_code, ''))) = 'FOODLY20' THEN
+    IF EXISTS (
+      SELECT 1
+      FROM orders
+      WHERE customer_phone = p_customer_phone
+        AND restaurant_id = v_restaurant_id
+    ) THEN
+      RAISE EXCEPTION 'The FOODLY20 offer is for first orders only.';
+    END IF;
+
+    v_discount_amount := round(v_subtotal * 0.20, 3);
+  ELSIF nullif(trim(coalesce(p_promo_code, '')), '') IS NOT NULL THEN
+    RAISE EXCEPTION 'This promo code is not valid.';
+  END IF;
+
   INSERT INTO orders (
     restaurant_id,
     customer_name,
@@ -167,6 +187,7 @@ BEGIN
     payment_method,
     status,
     subtotal,
+    discount_amount,
     delivery_fee,
     total
   )
@@ -181,8 +202,9 @@ BEGIN
     'Cash on Delivery',
     'pending',
     v_subtotal,
+    v_discount_amount,
     v_delivery_fee,
-    v_subtotal + v_delivery_fee
+    v_subtotal - v_discount_amount + v_delivery_fee
   )
   RETURNING id INTO v_order_id;
 
@@ -238,3 +260,7 @@ BEGIN
   RETURN v_order_id;
 END;
 $function$;
+
+GRANT EXECUTE ON FUNCTION public.place_foodly_order(
+  text, text, text, text, text, text, jsonb, text
+) TO anon, authenticated;

@@ -25,13 +25,18 @@ function Checkout() {
     city: "",
     address: "",
     notes: "",
+    promoCode: "",
   });
 
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
   const deliveryFee = 7;
-  const total = cartTotal + deliveryFee;
+  const promoApplied = form.promoCode.trim().toUpperCase() === "FOODLY20";
+  const discountAmount = promoApplied
+    ? Math.round(cartTotal * 0.2 * 1000) / 1000
+    : 0;
+  const total = cartTotal - discountAmount + deliveryFee;
 
   const updateForm = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -48,6 +53,11 @@ function Checkout() {
 
     if (!/^[2459]\d{7}$/.test(form.phone)) {
       setError("Please enter a valid 8-digit Tunisian phone number.");
+      return;
+    }
+
+    if (form.promoCode.trim() && !promoApplied) {
+      setError("That promo code is not valid.");
       return;
     }
 
@@ -72,6 +82,7 @@ function Checkout() {
           p_address: form.address.trim(),
           p_notes: form.notes.trim(),
           p_items: orderItems,
+          p_promo_code: promoApplied ? "FOODLY20" : "",
         }
       );
 
@@ -87,6 +98,7 @@ function Checkout() {
         id: orderId,
         ...form,
         items: cart,
+        discountAmount,
         total,
         payment: "Cash on Delivery",
         date: new Date().toISOString(),
@@ -220,6 +232,23 @@ function Checkout() {
             maxLength={500}
           />
 
+          <label htmlFor="promo-code">Promo code</label>
+          <input
+            id="promo-code"
+            name="promoCode"
+            value={form.promoCode}
+            onChange={updateForm}
+            placeholder="FOODLY20"
+            autoCapitalize="characters"
+            maxLength={30}
+            aria-describedby="promo-code-hint"
+          />
+          <small id="promo-code-hint" className="promo-code-hint">
+            {promoApplied
+              ? "20% welcome discount applied to your food subtotal."
+              : "Get 20% off your first order with FOODLY20."}
+          </small>
+
           <h2><Phone size={20} /> Payment method</h2>
 
           <div className="payment-option">
@@ -257,6 +286,13 @@ function Checkout() {
               </strong>
             </div>
           ))}
+
+          {discountAmount > 0 && (
+            <div className="summary-row checkout-discount-row">
+              <span>Welcome discount (20%)</span>
+              <strong>−{discountAmount.toFixed(3)} DT</strong>
+            </div>
+          )}
 
           <div className="summary-row">
             <span>Delivery</span>

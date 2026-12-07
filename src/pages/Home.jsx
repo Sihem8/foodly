@@ -7,6 +7,9 @@ import {
   ShieldCheck,
   Search,
   Star,
+  Percent,
+  Smartphone,
+  ArrowUpRight,
 } from "lucide-react";
 
 import ProductDetails from "../components/ProductDetails";
@@ -80,6 +83,10 @@ function Home() {
   const [activeCategory, setActiveCategory] = useState("All");
   const [search, setSearch] = useState("");
   const [selectedProduct, setSelectedProduct] = useState(null);
+  const featuredDishes = products.slice(0, 3);
+  const burgerPreview = products.find((product) =>
+    /burger/i.test(`${product.category || ""} ${product.name || ""}`)
+  ) || fallbackProducts[0];
 
   useEffect(() => {
     if (location.hash === "#about" || location.hash === "#faq") {
@@ -318,8 +325,8 @@ function Home() {
 
         <div className="hero-image">
           <img
-            src="https://images.unsplash.com/photo-1547592180-85f173990554?w=1000"
-            alt="Fresh delicious food"
+            src="/foodly-hero.jpg"
+            alt={burgerPreview?.name || "Freshly prepared burger"}
           />
 
           <div className="floating-card">
@@ -329,8 +336,25 @@ function Home() {
               <small>Made with love</small>
             </div>
           </div>
+          <div className="hero-delivery-badge">
+            <span><Truck size={17} /></span>
+            <div>
+              <strong>25 min</strong>
+              <small>{t("estimatedDelivery")}</small>
+            </div>
+          </div>
+          <div className="hero-rating-badge">
+            <Star size={17} fill="currentColor" />
+            <div>
+              <strong>{burgerPreview?.rating ? Number(burgerPreview.rating).toFixed(1) : "4.9"}</strong>
+              <small>{t("averageRating")}</small>
+            </div>
+          </div>
         </div>
       </section>
+
+      <div className="home-discovery-layout">
+        <div className="home-discovery-main">
 
       {/* CATEGORIES SECTION */}
       <section className="categories section" id="menu">
@@ -504,6 +528,76 @@ function Home() {
             onClose={() => setSelectedProduct(null)}
           />
         )}
+      </section>
+
+        </div>
+
+        <aside className="home-discovery-aside">
+          <section className="featured-dishes-panel">
+            <div className="showcase-panel-heading">
+              <div>
+                <span className="eyebrow">{t("handpicked")}</span>
+                <h2>{t("popularToday")}</h2>
+              </div>
+              <a href="#popular" aria-label={t("viewAll")}><ArrowUpRight size={18} /></a>
+            </div>
+            <div className="featured-dishes-list">
+              {featuredDishes.map((dish) => (
+                <article className="featured-dish-card" key={dish.id}>
+                  <button className="featured-dish-image" onClick={() => setSelectedProduct(dish)} aria-label={`${t("viewAll")}: ${dish.name}`}>
+                    <img src={dish.image || "/food-placeholder.svg"} alt={dish.name} />
+                    {dish.rating && <span><Star size={12} fill="currentColor" /> {Number(dish.rating).toFixed(1)}</span>}
+                  </button>
+                  <div className="featured-dish-info">
+                    <span>{dish.category}</span>
+                    <h3>{dish.name}</h3>
+                    <div>
+                      <strong>{Number(dish.price).toFixed(3)} DT</strong>
+                      <button onClick={() => setSelectedProduct(dish)}>{t("orderNow")} <ArrowRight size={13} /></button>
+                    </div>
+                  </div>
+                </article>
+              ))}
+              {featuredDishes.length === 0 && <p className="featured-empty">{loading ? loadingLabel : emptyLabel}</p>}
+            </div>
+          </section>
+
+          <section className="welcome-offer" aria-labelledby="welcome-offer-title">
+            <div className="welcome-offer-copy">
+              <span><Percent size={13} /> {t("welcomeBadge")}</span>
+              <h2 id="welcome-offer-title">{t("welcomeTitle")}</h2>
+              <p>{t("welcomeDescription")}</p>
+              <a href="#popular">{t("welcomeAction")} <ArrowRight size={15} /></a>
+            </div>
+            <img src={featuredDishes[0]?.image || "/food-placeholder.svg"} alt={featuredDishes[0]?.name || "Foodly welcome offer"} />
+          </section>
+        </aside>
+      </div>
+
+      <section className="app-promo" aria-labelledby="app-promo-title">
+        <div className="app-promo-copy">
+          <span className="app-promo-eyebrow"><Smartphone size={14} /> {t("appBadge")}</span>
+          <h2 id="app-promo-title">{t("appHeadline")} <span>{t("appHeadlineHighlight")}</span></h2>
+          <p>{t("appDescription")}</p>
+          <div className="app-store-links">
+            <span className="app-store-badge"><strong>{t("appStore")}</strong><small>{t("comingSoon")}</small></span>
+            <span className="app-store-badge"><strong>{t("playStore")}</strong><small>{t("comingSoon")}</small></span>
+          </div>
+        </div>
+        <div className="app-phone" aria-label={t("appBadge")}>
+          <div className="app-phone-screen">
+            <div className="app-phone-top"><span>9:41</span><span className="app-phone-signal" aria-hidden="true" /></div>
+            <div className="app-phone-greeting"><small>FOODLY</small><strong>{t("appGreeting")}</strong></div>
+            <div className="app-phone-search"><Search size={11} aria-hidden="true" /> <span>{t("appSearch")}</span></div>
+            <div className="app-phone-chips"><span>{allLabel}</span><span>Burgers</span><span>Pizza</span></div>
+            <div className="app-phone-featured-image">
+              <img src="/foodly-burger-cutout.png" alt={burgerPreview?.name || "Burger in Foodly app preview"} />
+              <span>20% OFF</span>
+            </div>
+            <div className="app-phone-dish"><span>{burgerPreview?.name || "Classic Smash Burger"}</span><strong>{burgerPreview ? `${Number(burgerPreview.price).toFixed(3)} DT` : "18.000 DT"}</strong></div>
+            <a className="app-phone-order" href="#popular">{t("appBrowse")} <ArrowUpRight size={13} /></a>
+          </div>
+        </div>
       </section>
 
       <section className="home-about section" id="about">

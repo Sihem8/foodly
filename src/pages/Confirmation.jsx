@@ -77,6 +77,13 @@ function Confirmation() {
           ))}
         </div>
 
+        {order.discountAmount > 0 && (
+          <div className="confirmed-discount-row">
+            <span>First order offer · 20%</span>
+            <strong>−{order.discountAmount.toFixed(3)} DT</strong>
+          </div>
+        )}
+
         <div className="confirmed-total">
           <span>Total to pay</span>
           <strong>{order.total.toFixed(3)} DT</strong>
