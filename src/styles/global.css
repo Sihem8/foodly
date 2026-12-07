@@ -4830,3 +4830,67 @@ button {
     justify-self: center;
   }
 }
+
+.menu-page {
+  min-height: calc(100vh - 160px);
+  background: #fffaf4;
+}
+
+.menu-page-heading {
+  margin-bottom: 28px;
+}
+
+.menu-page-heading h1 {
+  margin: 8px 0;
+  color: var(--dark);
+  font-size: clamp(32px, 4vw, 46px);
+}
+
+.menu-page-toolbar {
+  margin-bottom: 18px;
+}
+
+.menu-category-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 28px;
+}
+
+.menu-category-filters button {
+  padding: 9px 15px;
+  color: #62584f;
+  background: white;
+  border: 1px solid #eee2d6;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  transition: .2s;
+}
+
+.menu-category-filters button:hover,
+.menu-category-filters button.active {
+  color: #fff;
+  background: var(--orange);
+  border-color: var(--orange);
+}
+
+.menu-page-grid {
+  row-gap: 26px;
+}
+
+.menu-fallback-notice {
+  margin: 0 0 22px;
+  padding: 12px 15px;
+  color: #805129;
+  background: #fff1dc;
+  border: 1px solid #f2dfc6;
+  border-radius: 12px;
+  font-size: 13px;
+}
+
+@media (max-width: 650px) {
+  .menu-page-heading {
+    flex-direction: column;
+  }
+}

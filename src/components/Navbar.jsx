@@ -22,7 +22,7 @@ function Navbar() {
 
       <nav className={`nav-links${menuOpen ? " is-open" : ""}`}>
         <Link to="/" onClick={closeMenu}>{t("home")}</Link>
-        <Link to="/#menu" onClick={closeMenu}>{t("menu")}</Link>
+        <Link to="/menu" onClick={closeMenu}>{t("menu")}</Link>
         <Link to="/#about" onClick={closeMenu}>{t("about")}</Link>
         <Link to="/contact" onClick={closeMenu}>{t("contact")}</Link>
         <Link to="/#faq" onClick={closeMenu}>

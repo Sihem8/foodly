@@ -407,13 +407,10 @@ function Home() {
             <p>{t("popularDescription")}</p>
           </div>
 
-          <button
-            className="view-all"
-            onClick={() => setActiveCategory("All")}
-          >
+          <Link className="view-all" to="/menu">
             {t("viewAll")}
             <ArrowRight size={17} />
-          </button>
+          </Link>
         </div>
 
         {/* SEARCH AND CART */}
