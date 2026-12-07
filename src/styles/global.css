@@ -5308,3 +5308,44 @@ button {
   padding: 7px;
   font-size: 8px;
 }
+
+.nav-track-order,
+.nav-track-order-mobile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  color: #6f6257;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.nav-track-order:hover,
+.nav-track-order-mobile:hover {
+  color: var(--orange-dark);
+}
+
+.nav-track-order-mobile {
+  display: none;
+}
+
+@media (min-width: 901px) and (max-width: 1120px) {
+  .nav-links {
+    gap: 16px;
+  }
+
+  .nav-track-order span {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .nav-track-order {
+    display: none;
+  }
+
+  .nav-track-order-mobile {
+    display: flex;
+  }
+}

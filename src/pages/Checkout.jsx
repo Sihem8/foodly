@@ -108,6 +108,7 @@ function Checkout() {
         "foodly-last-order",
         JSON.stringify(savedOrder)
       );
+      window.dispatchEvent(new Event("foodly-order-saved"));
 
       clearCart();
       navigate("/confirmation");
