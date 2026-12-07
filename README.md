@@ -60,6 +60,8 @@ The client expects these public tables and fields:
 
 Public visitors need `SELECT` privileges and suitable row-level security policies for the restaurant, active categories, and available products. Checkout calls a Postgres RPC named `place_foodly_order`. Apply `supabase/migrations/20261207_order_item_customizations.sql` in the Supabase SQL Editor to validate serving sizes and add-ons, calculate their price adjustments on the server, save per-item preparation notes, and apply the first-order `FOODLY20` discount. Add-ons are enabled for burger, pizza, pasta, and sandwich categories. Review the SQL before applying it and back up important data first.
 
+The admin menu editor requires `supabase/migrations/20261207_admin_menu_management.sql`. It keeps public menu access read-only and permits `owner` and `admin` profiles to add, edit, and hide FOODLY products. Run `supabase/migrations/20261207_foodly_order_tracking.sql` to enable customer order tracking. Optional sample dishes with image URLs are in `supabase/seed_foodly_products.sql`.
+
 Set the same `VITE_` variables in **Vercel → Project Settings → Environment Variables** for each deployment environment, then redeploy. Vite embeds these values during the build. Only use the Supabase public/anon key in this browser app; never expose a service-role key.
 
 ## Project structure

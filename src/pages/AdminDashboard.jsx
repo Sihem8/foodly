@@ -4,7 +4,6 @@ import {
   LayoutDashboard,
   ClipboardList,
   Utensils,
-  Settings,
   LogOut,
   ShoppingBag,
   Clock,
@@ -16,6 +15,10 @@ import {
   Phone,
   MapPin,
   Package,
+  Plus,
+  Pencil,
+  Search,
+  Save,
 } from "lucide-react";
 
 import { supabase } from "../lib/supabase";
@@ -57,12 +60,31 @@ function AdminDashboard() {
   const [updatingOrder, setUpdatingOrder] = useState(null);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [restaurantId, setRestaurantId] = useState(null);
+  const [menuProducts, setMenuProducts] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [menuLoading, setMenuLoading] = useState(false);
+  const [menuSearch, setMenuSearch] = useState("");
+  const [editingProductId, setEditingProductId] = useState(null);
+  const [showProductForm, setShowProductForm] = useState(false);
+  const [savingProduct, setSavingProduct] = useState(false);
+  const [productForm, setProductForm] = useState({
+    name: "",
+    name_fr: "",
+    name_ar: "",
+    description: "",
+    description_fr: "",
+    description_ar: "",
+    category_id: "",
+    price: "",
+    image_url: "",
+    is_available: true,
+  });
 
   const menuItems = [
     { id: "overview", label: "Overview", icon: LayoutDashboard },
     { id: "orders", label: "Orders", icon: ClipboardList },
     { id: "menu", label: "Menu", icon: Utensils },
-    { id: "settings", label: "Settings", icon: Settings },
   ];
 
   // FETCH ALL ORDERS
@@ -114,6 +136,131 @@ function AdminDashboard() {
     } finally {
       setLoading(false);
     }
+  }
+
+  async function fetchMenuData() {
+    setMenuLoading(true);
+    setError("");
+    try {
+      const { data: restaurant, error: restaurantError } = await supabase
+        .from("restaurants")
+        .select("id")
+        .eq("slug", "foodly")
+        .single();
+      if (restaurantError) throw restaurantError;
+      setRestaurantId(restaurant.id);
+
+      const [{ data: categoryRows, error: categoryError }, { data: productRows, error: productError }] = await Promise.all([
+        supabase
+          .from("categories")
+          .select("id, name")
+          .eq("restaurant_id", restaurant.id)
+          .order("sort_order", { ascending: true }),
+        supabase
+          .from("products")
+          .select("id, category_id, name, name_fr, name_ar, description, description_fr, description_ar, price, image_url, is_available, category:categories(name)")
+          .eq("restaurant_id", restaurant.id)
+          .order("created_at", { ascending: false }),
+      ]);
+
+      if (categoryError) throw categoryError;
+      if (productError) throw productError;
+      setCategories(categoryRows || []);
+      setMenuProducts(productRows || []);
+    } catch (err) {
+      console.error("Menu management error:", err);
+      setError(err.message || "Unable to load menu products.");
+    } finally {
+      setMenuLoading(false);
+    }
+  }
+
+  function startNewProduct() {
+    setEditingProductId(null);
+    setProductForm({
+      name: "", name_fr: "", name_ar: "", description: "",
+      description_fr: "", description_ar: "", category_id: categories[0]?.id || "",
+      price: "", image_url: "", is_available: true,
+    });
+    setShowProductForm(true);
+    setError("");
+    setSuccess("");
+  }
+
+  function startEditProduct(product) {
+    setEditingProductId(product.id);
+    setProductForm({
+      name: product.name || "",
+      name_fr: product.name_fr || "",
+      name_ar: product.name_ar || "",
+      description: product.description || "",
+      description_fr: product.description_fr || "",
+      description_ar: product.description_ar || "",
+      category_id: product.category_id || "",
+      price: String(product.price ?? ""),
+      image_url: product.image_url || "",
+      is_available: product.is_available,
+    });
+    setShowProductForm(true);
+    setError("");
+    setSuccess("");
+  }
+
+  async function saveProduct(event) {
+    event.preventDefault();
+    if (!restaurantId) return;
+    setSavingProduct(true);
+    setError("");
+    setSuccess("");
+
+    const payload = {
+      restaurant_id: restaurantId,
+      category_id: productForm.category_id,
+      name: productForm.name.trim(),
+      name_fr: productForm.name_fr.trim() || null,
+      name_ar: productForm.name_ar.trim() || null,
+      description: productForm.description.trim(),
+      description_fr: productForm.description_fr.trim() || null,
+      description_ar: productForm.description_ar.trim() || null,
+      price: Number(productForm.price),
+      image_url: productForm.image_url.trim(),
+      is_available: productForm.is_available,
+    };
+
+    try {
+      const query = editingProductId
+        ? supabase.from("products").update(payload).eq("id", editingProductId).eq("restaurant_id", restaurantId)
+        : supabase.from("products").insert(payload);
+      const { error: saveError } = await query;
+      if (saveError) throw saveError;
+      setSuccess(editingProductId ? "Product updated." : "Product added to the menu.");
+      setShowProductForm(false);
+      setEditingProductId(null);
+      await fetchMenuData();
+    } catch (err) {
+      console.error("Save product error:", err);
+      setError(err.message || "Unable to save product.");
+    } finally {
+      setSavingProduct(false);
+    }
+  }
+
+  async function toggleProductAvailability(product) {
+    setError("");
+    setSuccess("");
+    const { error: updateError } = await supabase
+      .from("products")
+      .update({ is_available: !product.is_available })
+      .eq("id", product.id)
+      .eq("restaurant_id", restaurantId);
+    if (updateError) {
+      setError(updateError.message || "Unable to update availability.");
+      return;
+    }
+    setMenuProducts((current) => current.map((item) =>
+      item.id === product.id ? { ...item, is_available: !item.is_available } : item
+    ));
+    setSuccess(`${product.name} ${product.is_available ? "hidden from" : "available on"} the menu.`);
   }
 
   // UPDATE STATUS
@@ -177,6 +324,10 @@ function AdminDashboard() {
   useEffect(() => {
     fetchDashboardData();
   }, []);
+
+  useEffect(() => {
+    if (activeTab === "menu") fetchMenuData();
+  }, [activeTab]);
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
@@ -286,7 +437,6 @@ function AdminDashboard() {
               {activeTab === "overview" && "Dashboard Overview"}
               {activeTab === "orders" && "Manage Orders"}
               {activeTab === "menu" && "Manage Menu"}
-              {activeTab === "settings" && "Restaurant Settings"}
             </h1>
           </div>
 
@@ -427,17 +577,95 @@ function AdminDashboard() {
         )}
 
         {activeTab === "menu" && (
-          <div className="admin-placeholder">
-            <h2>Menu Management</h2>
-            <p>Product management will be added next.</p>
-          </div>
-        )}
+          <section className="admin-menu-manager">
+            <div className="admin-menu-heading">
+              <div>
+                <h2>Menu products</h2>
+                <p>Add dishes, update their details, or hide items that are unavailable.</p>
+              </div>
+              <button className="admin-menu-primary" onClick={startNewProduct} disabled={!categories.length}>
+                <Plus size={17} /> Add product
+              </button>
+            </div>
 
-        {activeTab === "settings" && (
-          <div className="admin-placeholder">
-            <h2>Restaurant Settings</h2>
-            <p>Restaurant configuration will be added here.</p>
-          </div>
+            <div className="admin-menu-toolbar">
+              <label className="admin-menu-search">
+                <Search size={17} />
+                <input
+                  type="search"
+                  value={menuSearch}
+                  onChange={(event) => setMenuSearch(event.target.value)}
+                  placeholder="Search products..."
+                  aria-label="Search products"
+                />
+              </label>
+              <span>{menuProducts.length} products</span>
+            </div>
+
+            {showProductForm && (
+              <form className="admin-product-form" onSubmit={saveProduct}>
+                <div className="admin-product-form-heading">
+                  <h3>{editingProductId ? "Edit product" : "Add a product"}</h3>
+                  <button type="button" className="admin-form-close" onClick={() => setShowProductForm(false)} aria-label="Close product form"><X size={18} /></button>
+                </div>
+
+                <div className="admin-product-form-grid">
+                  <label>Product name<input value={productForm.name} onChange={(event) => setProductForm({ ...productForm, name: event.target.value })} maxLength={100} required /></label>
+                  <label>Category<select value={productForm.category_id} onChange={(event) => setProductForm({ ...productForm, category_id: event.target.value })} required>
+                    <option value="">Choose a category</option>
+                    {categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
+                  </select></label>
+                  <label>Price (DT)<input type="number" min="0.001" step="0.001" value={productForm.price} onChange={(event) => setProductForm({ ...productForm, price: event.target.value })} required /></label>
+                  <label>Image URL<input type="url" value={productForm.image_url} onChange={(event) => setProductForm({ ...productForm, image_url: event.target.value })} placeholder="https://… (optional)" /></label>
+                  <label className="admin-product-description">Description<textarea value={productForm.description} onChange={(event) => setProductForm({ ...productForm, description: event.target.value })} rows={3} maxLength={500} /></label>
+                  <label>Availability<select value={productForm.is_available ? "available" : "hidden"} onChange={(event) => setProductForm({ ...productForm, is_available: event.target.value === "available" })}>
+                    <option value="available">Available</option><option value="hidden">Hidden</option>
+                  </select></label>
+                </div>
+
+                <details className="admin-product-translations">
+                  <summary>Optional French and Arabic translations</summary>
+                  <div className="admin-product-form-grid">
+                    <label>French name<input value={productForm.name_fr} onChange={(event) => setProductForm({ ...productForm, name_fr: event.target.value })} /></label>
+                    <label>Arabic name<input dir="auto" value={productForm.name_ar} onChange={(event) => setProductForm({ ...productForm, name_ar: event.target.value })} /></label>
+                    <label>French description<textarea value={productForm.description_fr} onChange={(event) => setProductForm({ ...productForm, description_fr: event.target.value })} rows={2} /></label>
+                    <label>Arabic description<textarea dir="auto" value={productForm.description_ar} onChange={(event) => setProductForm({ ...productForm, description_ar: event.target.value })} rows={2} /></label>
+                  </div>
+                </details>
+
+                <div className="admin-product-form-actions">
+                  <button type="button" className="admin-form-cancel" onClick={() => setShowProductForm(false)}>Cancel</button>
+                  <button type="submit" className="admin-menu-primary" disabled={savingProduct || !categories.length}>
+                    <Save size={16} /> {savingProduct ? "Saving..." : "Save product"}
+                  </button>
+                </div>
+              </form>
+            )}
+
+            {menuLoading ? (
+              <p className="admin-menu-empty">Loading menu products...</p>
+            ) : !categories.length ? (
+              <p className="admin-menu-empty">Add menu categories in Supabase before creating products.</p>
+            ) : menuProducts.filter((product) => `${product.name} ${product.category?.name || ""}`.toLowerCase().includes(menuSearch.trim().toLowerCase())).length === 0 ? (
+              <p className="admin-menu-empty">No products match your search.</p>
+            ) : (
+              <div className="admin-product-list">
+                {menuProducts
+                  .filter((product) => `${product.name} ${product.category?.name || ""}`.toLowerCase().includes(menuSearch.trim().toLowerCase()))
+                  .map((product) => (
+                    <article className={`admin-product-row${product.is_available ? "" : " is-hidden"}`} key={product.id}>
+                      <img src={product.image_url || "/food-placeholder.svg"} alt="" onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = "/food-placeholder.svg"; }} />
+                      <div className="admin-product-main"><strong>{product.name}</strong><small>{product.category?.name || "Uncategorized"}</small></div>
+                      <strong className="admin-product-price">{Number(product.price).toFixed(3)} DT</strong>
+                      <button className={`admin-availability ${product.is_available ? "available" : "hidden"}`} onClick={() => toggleProductAvailability(product)} aria-label={`${product.is_available ? "Hide" : "Make available"} ${product.name}`}>
+                        <span />{product.is_available ? "Available" : "Hidden"}
+                      </button>
+                      <button className="admin-product-edit" onClick={() => startEditProduct(product)} aria-label={`Edit ${product.name}`}><Pencil size={16} /></button>
+                    </article>
+                  ))}
+              </div>
+            )}
+          </section>
         )}
       </main>
 
