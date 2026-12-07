@@ -3653,15 +3653,10 @@ button {
   color: var(--orange);
 }
 
-.dish-rating,
-.product-rating-summary,
-.review-stars {
+.dish-rating {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-}
-
-.dish-rating {
   margin-top: 9px;
   color: #e4a11b;
   font-size: 12px;
@@ -3671,131 +3666,3 @@ button {
   color: var(--dark);
 }
 
-.dish-rating span {
-  color: var(--muted);
-}
-
-.dish-rating-new {
-  color: var(--muted);
-  font-size: 11px;
-}
-
-.product-modal {
-  max-height: 90vh;
-  overflow-y: auto;
-}
-
-.product-modal-info {
-  min-width: 0;
-}
-
-.product-reviews {
-  margin: 2px 0 20px;
-  padding: 16px 0;
-  border-top: 1px solid #eee2d2;
-  border-bottom: 1px solid #eee2d2;
-}
-
-.product-rating-summary {
-  color: #e4a11b;
-}
-
-.product-rating-summary strong {
-  color: var(--dark);
-}
-
-.product-rating-summary span {
-  color: var(--muted);
-  font-size: 12px;
-}
-
-.product-reviews h3 {
-  margin: 9px 0;
-  color: var(--dark);
-  font-size: 14px;
-}
-
-.no-reviews,
-.review-message {
-  color: var(--muted);
-  font-size: 12px;
-}
-
-.product-review-list {
-  display: grid;
-  gap: 8px;
-  max-height: 110px;
-  overflow-y: auto;
-  margin: 8px 0 14px;
-  list-style: none;
-}
-
-.product-review-list li p {
-  margin-top: 3px;
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-}
-
-.review-stars {
-  color: #e4a11b;
-}
-
-.product-review-form {
-  display: grid;
-  gap: 8px;
-  margin-top: 12px;
-}
-
-.product-review-form > strong {
-  color: var(--dark);
-  font-size: 12px;
-}
-
-.review-rating-picker {
-  display: flex;
-  gap: 3px;
-}
-
-.review-rating-picker button {
-  display: grid;
-  place-items: center;
-  padding: 3px;
-  background: transparent;
-  color: #c9c1b8;
-}
-
-.review-rating-picker button.selected,
-.review-rating-picker button:hover {
-  color: #e4a11b;
-}
-
-.product-review-form textarea {
-  width: 100%;
-  resize: vertical;
-  padding: 9px 11px;
-  border: 1px solid #eee2d2;
-  border-radius: 9px;
-  color: var(--dark);
-  font: inherit;
-  font-size: 12px;
-}
-
-.review-submit {
-  justify-self: start;
-  padding: 9px 13px;
-  border-radius: 9px;
-  background: var(--orange);
-  color: #fff;
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.review-submit:hover {
-  background: var(--orange-dark);
-}
-
-.review-message {
-  color: #317a50;
-}
