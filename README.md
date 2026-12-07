@@ -71,6 +71,3 @@ src/
   styles/       Global responsive styles
 ```
 
-## Portfolio presentation
-
-For a portfolio entry, add screenshots of the storefront, mobile menu, cart, checkout, confirmation, and admin dashboard. Link to the live deployment and describe the design decisions and database setup. Do not include real customer data or private credentials in screenshots or source control.
