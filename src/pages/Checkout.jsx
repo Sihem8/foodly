@@ -131,30 +131,39 @@ function Checkout() {
         <form className="checkout-form" onSubmit={handleSubmit}>
           <h2><User size={20} /> Contact information</h2>
 
-          <label>Full name</label>
+          <label htmlFor="customer-name">Full name</label>
           <input
+            id="customer-name"
             name="name"
             value={form.name}
             onChange={updateForm}
             placeholder="Your full name"
+            autoComplete="name"
+            minLength={2}
+            maxLength={100}
             required
           />
 
-          <label>Phone number</label>
+          <label htmlFor="customer-phone">Phone number</label>
           <input
+            id="customer-phone"
             name="phone"
             value={form.phone}
             onChange={updateForm}
             placeholder="8-digit Tunisian number"
+            type="tel"
+            autoComplete="tel-national"
             inputMode="numeric"
+            pattern="[2459][0-9]{7}"
             maxLength={8}
             required
           />
 
           <h2><MapPin size={20} /> Delivery address</h2>
 
-          <label>Governorate</label>
+          <label htmlFor="customer-governorate">Governorate</label>
           <select
+            id="customer-governorate"
             name="governorate"
             value={form.governorate}
             onChange={updateForm}
@@ -174,30 +183,38 @@ function Checkout() {
             ))}
           </select>
 
-          <label>City / Delegation</label>
+          <label htmlFor="customer-city">City / Delegation</label>
           <input
+            id="customer-city"
             name="city"
             value={form.city}
             onChange={updateForm}
             placeholder="Your city"
+            autoComplete="address-level2"
+            maxLength={100}
             required
           />
 
-          <label>Full address</label>
+          <label htmlFor="customer-address">Full address</label>
           <textarea
+            id="customer-address"
             name="address"
             value={form.address}
             onChange={updateForm}
             placeholder="Street, building, apartment..."
+            autoComplete="street-address"
+            maxLength={300}
             required
           />
 
-          <label>Delivery notes (optional)</label>
+          <label htmlFor="delivery-notes">Delivery notes (optional)</label>
           <textarea
+            id="delivery-notes"
             name="notes"
             value={form.notes}
             onChange={updateForm}
             placeholder="Any additional instructions?"
+            maxLength={500}
           />
 
           <h2><Phone size={20} /> Payment method</h2>
@@ -208,7 +225,7 @@ function Checkout() {
           </div>
 
           {error && (
-            <p className="checkout-error">{error}</p>
+            <p className="checkout-error" role="alert">{error}</p>
           )}
 
           <button

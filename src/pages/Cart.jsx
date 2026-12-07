@@ -61,7 +61,7 @@ function Cart() {
               <h2>
                 {language === "ar" ? "عناصر الطلب" : language === "fr" ? "Articles commandés" : "Order items"}
               </h2>
-              <span>{cart.length} products</span>
+              <span>{cart.reduce((count, item) => count + item.quantity, 0)} items</span>
             </div>
 
             {cart.map((item) => (
@@ -74,13 +74,19 @@ function Cart() {
                   <strong>{formatPrice(item.price)}</strong>
 
                   <div className="quantity-control">
-                    <button onClick={() => updateQuantity(item.id, -1)}>
+                    <button
+                      onClick={() => updateQuantity(item.id, -1)}
+                      aria-label={`Decrease quantity of ${item.name}`}
+                    >
                       <Minus size={15} />
                     </button>
 
                     <span>{item.quantity}</span>
 
-                    <button onClick={() => updateQuantity(item.id, 1)}>
+                    <button
+                      onClick={() => updateQuantity(item.id, 1)}
+                      aria-label={`Increase quantity of ${item.name}`}
+                    >
                       <Plus size={15} />
                     </button>
                   </div>

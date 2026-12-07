@@ -3666,3 +3666,20 @@ button {
   color: var(--dark);
 }
 
+.quantity-control button:focus-visible,
+.remove-button:focus-visible,
+.checkout-button:focus-visible,
+.checkout-form input:focus-visible,
+.checkout-form select:focus-visible,
+.checkout-form textarea:focus-visible {
+  outline: 3px solid rgba(244, 123, 53, 0.42);
+  outline-offset: 3px;
+}
+
+.checkout-form .checkout-button:disabled {
+  cursor: wait;
+  opacity: 0.72;
+  transform: none;
+  box-shadow: none;
+}
+
