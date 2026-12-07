@@ -8,7 +8,17 @@ function loadCart() {
   try {
     const storedCart = localStorage.getItem(CART_STORAGE_KEY);
     const parsedCart = storedCart ? JSON.parse(storedCart) : [];
-    return Array.isArray(parsedCart) ? parsedCart : [];
+    return Array.isArray(parsedCart)
+      ? parsedCart.map((item) => ({
+          ...item,
+          size: item.size || "regular",
+          sizeLabel: item.sizeLabel || "Regular",
+          priceModifier: Number(item.priceModifier) || 0,
+          addons: Array.isArray(item.addons) ? item.addons : [],
+          instructions: item.instructions || "",
+          cartKey: item.cartKey || `${item.id}-regular`,
+        }))
+      : [];
   } catch {
     return [];
   }
@@ -26,19 +36,35 @@ export function CartProvider({ children }) {
   }, [cart]);
 
   // Add product to cart
-  const addToCart = (product) => {
+  const addToCart = (product, customization = {}) => {
+    const item = {
+      ...product,
+      size: customization.size || "regular",
+      sizeLabel: customization.sizeLabel || "Regular",
+      priceModifier: Number(customization.priceModifier) || 0,
+      addons: Array.isArray(customization.addons) ? customization.addons : [],
+      instructions: customization.instructions?.trim() || "",
+    };
+    const addonSignature = item.addons.map((addon) => addon.id).sort().join(",");
+    const cartKey = `${product.id}-${item.size}-${addonSignature}-${encodeURIComponent(item.instructions)}`;
+
     setCart((current) => {
-      const existing = current.find((item) => item.id === product.id);
+      const existing = current.find(
+        (cartItem) =>
+          cartItem.cartKey === cartKey &&
+          cartItem.instructions === item.instructions
+      );
 
       if (existing) {
         return current.map((item) =>
-          item.id === product.id
+          item.cartKey === existing.cartKey &&
+          item.instructions === existing.instructions
             ? { ...item, quantity: item.quantity + 1 }
             : item
         );
       }
 
-      return [...current, { ...product, quantity: 1 }];
+      return [...current, { ...item, cartKey, quantity: 1 }];
     });
   };
 
@@ -47,7 +73,7 @@ export function CartProvider({ children }) {
     setCart((current) =>
       current
         .map((item) =>
-          item.id === id
+          (item.cartKey || item.id) === id
             ? { ...item, quantity: item.quantity + amount }
             : item
         )
@@ -58,7 +84,7 @@ export function CartProvider({ children }) {
   // Remove product from cart
   const removeFromCart = (id) => {
     setCart((current) =>
-      current.filter((item) => item.id !== id)
+      current.filter((item) => (item.cartKey || item.id) !== id)
     );
   };
 
@@ -75,7 +101,8 @@ export function CartProvider({ children }) {
 
   // Total price
   const cartTotal = cart.reduce(
-    (total, item) => total + item.price * item.quantity,
+    (total, item) =>
+      total + (item.price + (Number(item.priceModifier) || 0)) * item.quantity,
     0
   );
 

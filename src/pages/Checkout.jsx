@@ -57,6 +57,9 @@ function Checkout() {
       const orderItems = cart.map((item) => ({
         product_id: item.id,
         quantity: Number(item.quantity),
+        size: item.size || "regular",
+        addons: (item.addons || []).map((addon) => addon.id),
+        instructions: item.instructions || "",
       }));
 
       const { data: orderId, error: orderError } = await supabase.rpc(
@@ -243,10 +246,14 @@ function Checkout() {
           <h2><ShoppingBag size={20} /> Your order</h2>
 
           {cart.map((item) => (
-            <div className="summary-row" key={item.id}>
-              <span>{item.name} × {item.quantity}</span>
+            <div className="summary-row" key={item.cartKey || item.id}>
+              <span>
+                {item.name} · {item.sizeLabel || "Regular"} × {item.quantity}
+                {item.addons?.length > 0 && <small className="checkout-item-note">{item.addons.map((addon) => addon.label).join(", ")}</small>}
+                {item.instructions && <small className="checkout-item-note">{item.instructions}</small>}
+              </span>
               <strong>
-                {(item.price * item.quantity).toFixed(3)} DT
+                {((item.price + (Number(item.priceModifier) || 0)) * item.quantity).toFixed(3)} DT
               </strong>
             </div>
           ))}

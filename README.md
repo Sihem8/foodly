@@ -6,6 +6,7 @@ Foodly is a responsive restaurant ordering experience built as a portfolio proje
 
 - Live restaurant menu powered by Supabase, with demo dishes shown if the menu cannot load.
 - Category browsing, search, product details, and cart quantity controls.
+- Product serving sizes, category-matched add-ons, live price updates, and per-item preparation notes.
 - Cart contents saved in the browser so they survive a refresh.
 - Checkout with Tunisian phone number validation, governorate selection, delivery details, and cash on delivery.
 - Order submission through the `place_foodly_order` Supabase RPC and an order confirmation page.
@@ -55,7 +56,7 @@ The client expects these public tables and fields:
 - `categories`: `id`, `restaurant_id`, `name`, `name_fr`, `name_ar`, `sort_order`, `is_active`.
 - `products`: `id`, `restaurant_id`, `category_id`, names and descriptions, `price`, `image_url`, `is_available`, and `created_at`.
 
-Public visitors need `SELECT` privileges and suitable row-level security policies for the restaurant, active categories, and available products. Checkout calls a Postgres RPC named `place_foodly_order`; that function should validate and save the submitted order securely. The app does not include database migrations, so the schema, policies, and RPC must be configured in the Supabase project.
+Public visitors need `SELECT` privileges and suitable row-level security policies for the restaurant, active categories, and available products. Checkout calls a Postgres RPC named `place_foodly_order`. Apply `supabase/migrations/20261207_order_item_customizations.sql` in the Supabase SQL Editor to validate serving sizes and add-ons, calculate their price adjustments on the server, and save per-item preparation notes with the order. Add-ons are enabled for burger, pizza, pasta, and sandwich categories. Review the SQL before applying it and back up important data first.
 
 Set the same `VITE_` variables in **Vercel → Project Settings → Environment Variables** for each deployment environment, then redeploy. Vite embeds these values during the build. Only use the Supabase public/anon key in this browser app; never expose a service-role key.
 

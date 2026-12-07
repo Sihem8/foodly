@@ -64,10 +64,14 @@ function Confirmation() {
           <h2>Your order</h2>
 
           {order.items.map((item) => (
-            <div className="confirmed-item" key={item.id}>
-              <span>{item.name} × {item.quantity}</span>
+            <div className="confirmed-item" key={item.cartKey || item.id}>
+              <span>
+                {item.name} · {item.sizeLabel || "Regular"} × {item.quantity}
+                {item.addons?.length > 0 && <small className="confirmation-item-note">{item.addons.map((addon) => addon.label).join(", ")}</small>}
+                {item.instructions && <small className="confirmation-item-note">{item.instructions}</small>}
+              </span>
               <strong>
-                {(item.price * item.quantity).toFixed(3)} DT
+                {((item.price + (Number(item.priceModifier) || 0)) * item.quantity).toFixed(3)} DT
               </strong>
             </div>
           ))}

@@ -65,17 +65,28 @@ function Cart() {
             </div>
 
             {cart.map((item) => (
-              <article className="cart-item" key={item.id}>
+              <article className="cart-item" key={item.cartKey || item.id}>
                 <img src={item.image} alt={item.name} />
 
                 <div className="cart-item-info">
                   <h3>{item.name}</h3>
                   <span>{item.category}</span>
-                  <strong>{formatPrice(item.price)}</strong>
+                  <strong>{formatPrice(item.price + (Number(item.priceModifier) || 0))}</strong>
+                  <span className="cart-item-customization">
+                    {item.sizeLabel || "Regular"}
+                  </span>
+                  {item.addons?.length > 0 && (
+                    <span className="cart-item-customization">
+                      {item.addons.map((addon) => addon.label).join(", ")}
+                    </span>
+                  )}
+                  {item.instructions && (
+                    <span className="cart-item-customization">{item.instructions}</span>
+                  )}
 
                   <div className="quantity-control">
                     <button
-                      onClick={() => updateQuantity(item.id, -1)}
+                      onClick={() => updateQuantity(item.cartKey || item.id, -1)}
                       aria-label={`Decrease quantity of ${item.name}`}
                     >
                       <Minus size={15} />
@@ -84,7 +95,7 @@ function Cart() {
                     <span>{item.quantity}</span>
 
                     <button
-                      onClick={() => updateQuantity(item.id, 1)}
+                      onClick={() => updateQuantity(item.cartKey || item.id, 1)}
                       aria-label={`Increase quantity of ${item.name}`}
                     >
                       <Plus size={15} />
@@ -93,10 +104,10 @@ function Cart() {
                 </div>
 
                 <div className="cart-item-end">
-                  <strong>{formatPrice(item.price * item.quantity)}</strong>
+                  <strong>{formatPrice((item.price + (Number(item.priceModifier) || 0)) * item.quantity)}</strong>
                   <button
                     className="remove-button"
-                    onClick={() => removeFromCart(item.id)}
+                    onClick={() => removeFromCart(item.cartKey || item.id)}
                     aria-label={`Remove ${item.name}`}
                   >
                     <Trash2 size={18} />
