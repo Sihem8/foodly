@@ -10,6 +10,9 @@ import {
   Percent,
   Smartphone,
   ArrowUpRight,
+  Utensils,
+  ShoppingBag,
+  Plus,
 } from "lucide-react";
 
 import ProductDetails from "../components/ProductDetails";
@@ -584,15 +587,26 @@ function Home() {
         <div className="app-phone" aria-label={t("appBadge")}>
           <div className="app-phone-screen">
             <div className="app-phone-top"><span>9:41</span><span className="app-phone-signal" aria-hidden="true" /></div>
-            <div className="app-phone-greeting"><small>FOODLY</small><strong>{t("appGreeting")}</strong></div>
+            <div className="app-phone-brand">
+              <span className="app-phone-brand-icon"><Utensils size={11} /></span>
+              <strong>FOODLY<span>.</span></strong>
+              <span className="app-phone-cart"><ShoppingBag size={12} />{cartCount > 0 && <i>{cartCount}</i>}</span>
+            </div>
+            <div className="app-phone-greeting"><strong>{t("appGreeting")}</strong><small><Truck size={10} /> 25 min · {t("estimatedDelivery")}</small></div>
             <div className="app-phone-search"><Search size={11} aria-hidden="true" /> <span>{t("appSearch")}</span></div>
             <div className="app-phone-chips"><span>{allLabel}</span><span>Burgers</span><span>Pizza</span></div>
+            <div className="app-phone-menu-heading"><strong>{t("popularToday")}</strong><Link to="/menu">{t("viewAll")}</Link></div>
             <div className="app-phone-featured-image">
               <img src="/foodly-hero.jpg" alt={burgerPreview?.name || "Flame-grilled burger featured in the FOODLY app preview"} />
               <span>20% OFF</span>
             </div>
             <div className="app-phone-dish"><span>{burgerPreview?.name || "Classic Smash Burger"}</span><strong>{burgerPreview ? `${Number(burgerPreview.price).toFixed(3)} DT` : "18.000 DT"}</strong></div>
-            <a className="app-phone-order" href="#popular">{t("appBrowse")} <ArrowUpRight size={13} /></a>
+            <div className="app-phone-product-meta">
+              <span><Star size={10} fill="currentColor" /> {burgerPreview?.rating ? Number(burgerPreview.rating).toFixed(1) : "4.9"}</span>
+              <span>{burgerPreview?.category || "Burgers"}</span>
+              <button type="button" onClick={() => burgerPreview && addToCart(burgerPreview)} aria-label={`${t("addToCart")}: ${burgerPreview?.name || "Classic Smash Burger"}`}><Plus size={14} /></button>
+            </div>
+            <Link className="app-phone-order" to="/menu">{t("appBrowse")} <ArrowUpRight size={13} /></Link>
           </div>
         </div>
       </section>

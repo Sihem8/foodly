@@ -5179,3 +5179,132 @@ button {
     top: 37px;
   }
 }
+
+/* Phone preview uses the same FOODLY header, menu language, and dish card as the site. */
+.app-phone-brand {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 12px 0 4px;
+  color: var(--dark);
+}
+
+.app-phone-brand-icon {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: var(--orange);
+  border-radius: 7px;
+}
+
+.app-phone-brand > strong {
+  font-size: 11px;
+  letter-spacing: -0.35px;
+}
+
+.app-phone-brand > strong span {
+  color: var(--orange);
+}
+
+.app-phone-cart {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  margin-left: auto;
+  color: var(--orange-dark);
+  background: #fff0e3;
+  border-radius: 8px;
+}
+
+.app-phone-cart i {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 12px;
+  height: 12px;
+  padding: 0 3px;
+  color: white;
+  background: var(--orange-dark);
+  border-radius: 8px;
+  font-size: 7px;
+  font-style: normal;
+  line-height: 12px;
+  text-align: center;
+}
+
+.app-phone-greeting {
+  margin: 7px 0 9px;
+}
+
+.app-phone-greeting small {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+  color: #8a7e73;
+  font-size: 7px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.app-phone-menu-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 11px 0 7px;
+  color: var(--dark);
+  font-size: 9px;
+}
+
+.app-phone-menu-heading a {
+  color: var(--orange-dark);
+  font-size: 7px;
+  font-weight: 800;
+}
+
+.app-phone-featured-image img {
+  height: 106px;
+  object-position: 76% 62%;
+}
+
+.app-phone-dish {
+  margin: 7px 0 3px;
+}
+
+.app-phone-product-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 9px;
+  color: #8a7e73;
+  font-size: 7px;
+}
+
+.app-phone-product-meta > span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: #b47a1f;
+  font-weight: 800;
+}
+
+.app-phone-product-meta > button {
+  width: 23px;
+  height: 23px;
+  display: grid;
+  place-items: center;
+  margin-left: auto;
+  color: white;
+  background: var(--orange);
+  border-radius: 8px;
+}
+
+.app-phone-order {
+  min-height: 30px;
+  padding: 7px;
+  font-size: 8px;
+}
