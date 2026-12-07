@@ -588,7 +588,7 @@ function Home() {
             <div className="app-phone-search"><Search size={11} aria-hidden="true" /> <span>{t("appSearch")}</span></div>
             <div className="app-phone-chips"><span>{allLabel}</span><span>Burgers</span><span>Pizza</span></div>
             <div className="app-phone-featured-image">
-              <img src="/foodly-burger-cutout.png" alt={burgerPreview?.name || "Burger in Foodly app preview"} />
+              <img src="/foodly-hero.jpg" alt={burgerPreview?.name || "Flame-grilled burger featured in the FOODLY app preview"} />
               <span>20% OFF</span>
             </div>
             <div className="app-phone-dish"><span>{burgerPreview?.name || "Classic Smash Burger"}</span><strong>{burgerPreview ? `${Number(burgerPreview.price).toFixed(3)} DT` : "18.000 DT"}</strong></div>

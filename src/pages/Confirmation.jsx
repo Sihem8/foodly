@@ -11,7 +11,7 @@ function Confirmation() {
 
   const order = JSON.parse(savedOrder);
 
-  const orderNumber = `FD-${Date.parse(order.date).toString().slice(-8)}`;
+  const orderNumber = `FD-${String(order.id).slice(0, 8).toUpperCase()}`;
 
   return (
     <main className="confirmation-page">
@@ -93,7 +93,11 @@ function Confirmation() {
           The restaurant will contact you to confirm your order.
         </p>
 
-        <Link to="/" className="continue-shopping">
+        <Link to={`/track-order/${order.id}`} className="continue-shopping">
+          Track your order
+        </Link>
+
+        <Link to="/menu" className="continue-shopping continue-shopping-secondary">
           Back to menu
         </Link>
 
